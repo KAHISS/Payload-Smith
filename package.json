@@ -1,0 +1,211 @@
+{
+  "name": "payloadsmith",
+  "displayName": "Payloadsmith",
+  "description": "Generate realistic fake JSON payloads from DTO / schema classes (Spring Boot, FastAPI/Pydantic, NestJS, ASP.NET, Kotlin, Go) with one click.",
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#121B24",
+    "theme": "dark"
+  },
+  "version": "0.1.0",
+  "publisher": "payloadsmith",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Testing",
+    "Snippets",
+    "Other"
+  ],
+  "keywords": [
+    "mock",
+    "fake data",
+    "payload",
+    "dto",
+    "faker",
+    "spring boot",
+    "fastapi",
+    "pydantic",
+    "nestjs",
+    "json"
+  ],
+  "main": "./dist/extension.js",
+  "l10n": "./l10n",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "payloadsmith.generate",
+        "title": "%command.generate%",
+        "category": "Payloadsmith",
+        "icon": "$(zap)"
+      },
+      {
+        "command": "payloadsmith.generateList",
+        "title": "%command.generateList%",
+        "category": "Payloadsmith"
+      },
+      {
+        "command": "payloadsmith.copy",
+        "title": "%command.copy%",
+        "category": "Payloadsmith"
+      },
+      {
+        "command": "payloadsmith.regenerate",
+        "title": "%command.regenerate%",
+        "category": "Payloadsmith",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "payloadsmith.generate",
+          "when": "resourceLangId =~ /^(java|kotlin|python|typescript|typescriptreact|csharp|go)$/ || resourceExtname =~ /^\\.(java|kts?|pyi?|[mc]?ts|tsx|cs|go)$/",
+          "group": "navigation"
+        },
+        {
+          "command": "payloadsmith.regenerate",
+          "when": "resourceScheme == payloadsmith",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "payloadsmith.generate",
+          "when": "editorLangId =~ /^(java|kotlin|python|typescript|typescriptreact|csharp|go)$/ || resourceExtname =~ /^\\.(java|kts?|pyi?|[mc]?ts|tsx|cs|go)$/",
+          "group": "payloadsmith@1"
+        },
+        {
+          "command": "payloadsmith.generateList",
+          "when": "editorLangId =~ /^(java|kotlin|python|typescript|typescriptreact|csharp|go)$/ || resourceExtname =~ /^\\.(java|kts?|pyi?|[mc]?ts|tsx|cs|go)$/",
+          "group": "payloadsmith@2"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "payloadsmith.regenerate",
+          "when": "resourceScheme == payloadsmith"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "payloadsmith.generate",
+        "key": "ctrl+alt+m",
+        "mac": "cmd+alt+m",
+        "when": "editorTextFocus"
+      }
+    ],
+    "configuration": {
+      "title": "Payloadsmith",
+      "properties": {
+        "payloadsmith.locale": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "en",
+            "pt_BR",
+            "pt_PT",
+            "es",
+            "fr",
+            "de",
+            "it"
+          ],
+          "markdownDescription": "%config.locale%"
+        },
+        "payloadsmith.optionalFields": {
+          "type": "string",
+          "default": "include",
+          "enum": [
+            "include",
+            "omit",
+            "random"
+          ],
+          "markdownDescription": "%config.optionalFields%"
+        },
+        "payloadsmith.naming": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "camelCase",
+            "snake_case",
+            "PascalCase",
+            "kebab-case"
+          ],
+          "markdownDescription": "%config.naming%"
+        },
+        "payloadsmith.arrayLength.min": {
+          "type": "integer",
+          "default": 1,
+          "minimum": 0,
+          "markdownDescription": "%config.arrayMin%"
+        },
+        "payloadsmith.arrayLength.max": {
+          "type": "integer",
+          "default": 3,
+          "minimum": 0,
+          "markdownDescription": "%config.arrayMax%"
+        },
+        "payloadsmith.maxDepth": {
+          "type": "integer",
+          "default": 4,
+          "minimum": 1,
+          "markdownDescription": "%config.maxDepth%"
+        },
+        "payloadsmith.seed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null,
+          "markdownDescription": "%config.seed%"
+        },
+        "payloadsmith.output": {
+          "type": "string",
+          "default": "both",
+          "enum": [
+            "both",
+            "editor",
+            "clipboard"
+          ],
+          "markdownDescription": "%config.output%"
+        },
+        "payloadsmith.codeLens.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.codeLens%"
+        },
+        "payloadsmith.exclude": {
+          "type": "string",
+          "default": "**/{node_modules,.git,venv,.venv,env,__pycache__,build,dist,target,out,bin,obj,.gradle,.idea,vendor}/**",
+          "markdownDescription": "%config.exclude%"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node esbuild.mjs --tests && node --test \"out/test/**/*.test.js\"",
+    "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production",
+    "package": "vsce package --allow-missing-repository",
+    "test:integration": "npm run build && esbuild test/integration/suite.ts test/integration/run.ts --bundle --platform=node --format=cjs --external:vscode --outdir=out/integration --log-level=warning && node out/integration/run.js"
+  },
+  "dependencies": {
+    "@faker-js/faker": "^9.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "~1.85.0",
+    "@vscode/vsce": "^3.0.0",
+    "esbuild": "^0.24.0",
+    "typescript": "^5.6.0"
+  }
+}

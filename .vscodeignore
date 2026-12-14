@@ -1,0 +1,12 @@
+.vscode/**
+src/**
+test/**
+out/**
+node_modules/**
+esbuild.mjs
+tsconfig.json
+**/*.map
+**/*.ts
+samples/**
+.gitignore
+images/banner.jpg

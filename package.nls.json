@@ -1,0 +1,16 @@
+{
+  "command.generate": "Generate Mock Payload",
+  "command.generateList": "Generate Mock Payload List…",
+  "command.copy": "Copy Mock Payload",
+  "command.regenerate": "Regenerate Mock Payload",
+  "config.locale": "Language of the fake data (names, addresses, phones…). `auto` follows the VS Code display language.",
+  "config.optionalFields": "What to do with optional / nullable fields: `include` them, `omit` them, or include them at `random`.",
+  "config.naming": "JSON key naming. `auto` respects the source (Jackson `@JsonNaming`, Pydantic `alias_generator`, ASP.NET camelCase, Go json tags…).",
+  "config.arrayMin": "Minimum number of items generated for lists (unless the DTO declares its own limits).",
+  "config.arrayMax": "Maximum number of items generated for lists (unless the DTO declares its own limits).",
+  "config.maxDepth": "Maximum nesting depth for nested objects. Self-referencing types stop at the first repetition.",
+  "config.seed": "Fixed random seed for reproducible payloads. Leave empty (`null`) for different data on every click.",
+  "config.output": "Where the payload goes: a side JSON tab and the clipboard (`both`), only the `editor`, or only the `clipboard`.",
+  "config.codeLens": "Show the *Generate mock payload* buttons above each DTO.",
+  "config.exclude": "Glob of folders skipped when looking for referenced types in other files."
+}

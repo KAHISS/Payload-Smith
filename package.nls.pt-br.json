@@ -1,0 +1,16 @@
+{
+  "command.generate": "Gerar Payload Mock",
+  "command.generateList": "Gerar Lista de Payloads Mock…",
+  "command.copy": "Copiar Payload Mock",
+  "command.regenerate": "Gerar Novamente",
+  "config.locale": "Idioma dos dados falsos (nomes, endereços, telefones…). `auto` segue o idioma do VS Code.",
+  "config.optionalFields": "O que fazer com campos opcionais / anuláveis: incluir (`include`), omitir (`omit`) ou incluir aleatoriamente (`random`).",
+  "config.naming": "Padrão das chaves do JSON. `auto` respeita o código (Jackson `@JsonNaming`, Pydantic `alias_generator`, camelCase do ASP.NET, tags json do Go…).",
+  "config.arrayMin": "Quantidade mínima de itens gerados em listas (quando o DTO não define limites).",
+  "config.arrayMax": "Quantidade máxima de itens gerados em listas (quando o DTO não define limites).",
+  "config.maxDepth": "Profundidade máxima de objetos aninhados. Tipos auto-referentes param na primeira repetição.",
+  "config.seed": "Semente fixa para gerar sempre os mesmos dados. Deixe vazio (`null`) para dados diferentes a cada clique.",
+  "config.output": "Para onde vai o payload: aba JSON ao lado e área de transferência (`both`), só o editor (`editor`) ou só a área de transferência (`clipboard`).",
+  "config.codeLens": "Mostrar os botões *Gerar payload mock* acima de cada DTO.",
+  "config.exclude": "Glob de pastas ignoradas ao procurar tipos referenciados em outros arquivos."
+}

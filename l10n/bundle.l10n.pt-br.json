@@ -1,0 +1,22 @@
+{
+  "$(zap) Generate mock payload": "$(zap) Gerar payload mock",
+  "Generate a fake JSON payload for {0}": "Gerar um payload JSON falso para {0}",
+  "$(copy) Copy": "$(copy) Copiar",
+  "Copy a fake JSON payload for {0} to the clipboard": "Copiar um payload JSON falso de {0} para a área de transferência",
+  "$(list-unordered) List": "$(list-unordered) Lista",
+  "Generate a JSON array of {0}": "Gerar um array JSON de {0}",
+  "Nothing to regenerate yet.": "Nada para gerar novamente ainda.",
+  "How many {0} items?": "Quantos itens de {0}?",
+  "Enter a number between 1 and 1000": "Informe um número entre 1 e 1000",
+  "Payloadsmith: {0}": "Payloadsmith: {0}",
+  "Open a DTO / schema file first.": "Abra primeiro um arquivo de DTO / schema.",
+  "Unsupported language. Supported: Java, Kotlin, Python, TypeScript, C# and Go.": "Linguagem não suportada. Suportadas: Java, Kotlin, Python, TypeScript, C# e Go.",
+  "No DTO / schema found in this file.": "Nenhum DTO / schema encontrado neste arquivo.",
+  "{0} fields": "{0} campos",
+  "Which DTO should be mocked?": "Qual DTO deve ser mockado?",
+  "Type {0} was not found.": "O tipo {0} não foi encontrado.",
+  "$(check) Mock payload for {0} copied to the clipboard": "$(check) Payload mock de {0} copiado para a área de transferência",
+  "$(check) Mock payload for {0} generated": "$(check) Payload mock de {0} gerado",
+  "Payloadsmith: could not find {0} in the workspace; generated as an empty object.": "Payloadsmith: {0} não foi encontrado no workspace; gerado como objeto vazio.",
+  "Payloadsmith: resolving types…": "Payloadsmith: resolvendo tipos…"
+}
