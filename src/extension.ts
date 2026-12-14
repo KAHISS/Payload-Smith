@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
 import { GeneratorOptions, NamingOverride, OptionalMode, PayloadGenerator } from './core/generator';
+import { applyViolation, formatPath, InvalidPayloadGenerator, Violation } from './core/invalid';
 import { Language, ModelDef, ParseResult } from './core/model';
 import { detectLanguage, parseSource, SUPPORTED_EXTENSIONS, SUPPORTED_LANGUAGE_IDS } from './core/parsers';
 import { Registry } from './core/registry';
@@ -8,7 +9,7 @@ import { PREVIEW_SCHEME, PreviewProvider } from './vscode/preview';
 import { SettingsViewProvider } from './vscode/settingsView';
 import { WorkspaceIndex } from './vscode/workspaceIndex';
 
-type Mode = 'generate' | 'copy' | 'list';
+type Mode = 'generate' | 'copy' | 'list' | 'invalid';
 
 interface Request {
   uri: vscode.Uri;
@@ -16,6 +17,8 @@ interface Request {
   count?: number;
   /** Source text when the user generated from a selection. */
   selectionText?: string;
+  /** Invalid mode: the violation id picked, or 'all' for one payload per rule. */
+  invalid?: string;
 }
 
 const MAX_RESOLVE_ROUNDS = 6;
@@ -25,7 +28,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const index = new WorkspaceIndex();
   const preview = new PreviewProvider();
   const lens = new DtoCodeLensProvider(cache);
-  let last: Request | undefined;
+  let last: { req: Request; mode: Mode } | undefined;
 
   // by language id and by file extension: Kotlin, for instance, has no built-in language in VS Code
   const selector: vscode.DocumentFilter[] = [
@@ -52,8 +55,9 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('payloadsmith.generate', (uri?: unknown, name?: unknown) => run('generate', uri, name)),
     vscode.commands.registerCommand('payloadsmith.copy', (uri?: unknown, name?: unknown) => run('copy', uri, name)),
     vscode.commands.registerCommand('payloadsmith.generateList', (uri?: unknown, name?: unknown) => run('list', uri, name)),
+    vscode.commands.registerCommand('payloadsmith.generateInvalid', (uri?: unknown, name?: unknown) => run('invalid', uri, name)),
     vscode.commands.registerCommand('payloadsmith.regenerate', async () => {
-      if (last) await execute(last, 'generate');
+      if (last) await execute(last.req, last.mode);
       else void vscode.window.showInformationMessage(vscode.l10n.t('Nothing to regenerate yet.'));
     }),
   );
@@ -141,16 +145,27 @@ export function activate(context: vscode.ExtensionContext): void {
     }
     await resolveMissing(registry, req.modelName, lang, req.uri);
 
-    const generator = new PayloadGenerator(registry, readOptions());
-    const value = req.count ? generator.generateMany(req.modelName, req.count) : generator.generate(req.modelName);
+    let generator: PayloadGenerator;
+    let value: unknown;
+    let title = req.count ? `${req.modelName}[${req.count}]` : req.modelName;
+    if (mode === 'invalid') {
+      const invalid = new InvalidPayloadGenerator(registry, readOptions());
+      const result = await buildInvalid(invalid, req);
+      if (!result) return;
+      generator = invalid;
+      ({ value, title } = result);
+    } else {
+      generator = new PayloadGenerator(registry, readOptions());
+      value = req.count ? generator.generateMany(req.modelName, req.count) : generator.generate(req.modelName);
+    }
     const json = JSON.stringify(value, null, 2);
-    last = req;
+    last = { req, mode: mode === 'invalid' ? 'invalid' : 'generate' };
 
     const output = vscode.workspace.getConfiguration('payloadsmith').get<string>('output', 'both');
     const toClipboard = mode === 'copy' || output !== 'editor';
     const toEditor = mode !== 'copy' && output !== 'clipboard';
     if (toClipboard) await vscode.env.clipboard.writeText(json);
-    if (toEditor) await preview.show(req.count ? `${req.modelName}[${req.count}]` : req.modelName, json);
+    if (toEditor) await preview.show(title, json);
     vscode.window.setStatusBarMessage(
       toClipboard
         ? vscode.l10n.t('$(check) Mock payload for {0} copied to the clipboard', req.modelName)
@@ -162,6 +177,45 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.l10n.t('Payloadsmith: could not find {0} in the workspace; generated as an empty object.', [...generator.unresolved].join(', ')),
       );
     }
+  }
+
+  /** Asks which rule to break (unless regenerating) and builds the invalid payload(s). */
+  async function buildInvalid(generator: InvalidPayloadGenerator, req: Request): Promise<{ value: unknown; title: string } | undefined> {
+    const { base, violations } = generator.generateInvalid(req.modelName);
+    const cases = violations.flatMap((v) => {
+      const r = applyViolation(base, v);
+      return r ? [{ v, payload: r.value }] : [];
+    });
+    if (cases.length === 0) {
+      void vscode.window.showInformationMessage(vscode.l10n.t('{0} declares no rule that can be broken.', req.modelName));
+      return undefined;
+    }
+    if (!req.invalid || (req.invalid !== 'all' && !cases.some((c) => c.v.id === req.invalid))) {
+      type Item = vscode.QuickPickItem & { id?: string };
+      const items: Item[] = [
+        {
+          label: vscode.l10n.t('$(checklist) All cases'),
+          description: vscode.l10n.t('{0} payloads, each breaking a single rule', cases.length),
+          id: 'all',
+        },
+        { label: vscode.l10n.t('Break a single rule'), kind: vscode.QuickPickItemKind.Separator },
+        ...cases.map((c) => ({ label: `$(bug) ${formatPath(c.v.path)}`, description: describeViolation(c.v), id: c.v.id })),
+      ];
+      const choice = await vscode.window.showQuickPick(items, {
+        title: vscode.l10n.t('Invalid payload for {0}', req.modelName),
+        placeHolder: vscode.l10n.t('Which validation rule should the payload break?'),
+        matchOnDescription: true,
+      });
+      if (!choice?.id) return undefined;
+      req.invalid = choice.id;
+    }
+    if (req.invalid === 'all') {
+      const value: Record<string, unknown> = {};
+      for (const c of cases) value[`${formatPath(c.v.path)}: ${describeViolation(c.v)}`] = c.payload;
+      return { value, title: `${req.modelName}.invalid-cases` };
+    }
+    const picked = cases.find((c) => c.v.id === req.invalid)!;
+    return { value: picked.payload, title: `${req.modelName}.invalid` };
   }
 
   /** Looks for referenced types in other workspace files until everything resolves. */
@@ -185,6 +239,40 @@ export function activate(context: vscode.ExtensionContext): void {
         }
       }
     });
+  }
+}
+
+function describeViolation(v: Violation): string {
+  const d = String(v.detail ?? '');
+  switch (v.rule) {
+    case 'missing':
+      return vscode.l10n.t('required field missing');
+    case 'null':
+      return vscode.l10n.t('null in a required field');
+    case 'type':
+      return vscode.l10n.t('wrong type (expected {0})', d);
+    case 'enum':
+      return vscode.l10n.t('value not allowed (expected {0})', d);
+    case 'minLength':
+      return vscode.l10n.t('shorter than {0} characters', d);
+    case 'maxLength':
+      return vscode.l10n.t('longer than {0} characters', d);
+    case 'min':
+      return vscode.l10n.t('below the minimum ({0})', d);
+    case 'max':
+      return vscode.l10n.t('above the maximum ({0})', d);
+    case 'pattern':
+      return vscode.l10n.t('does not match {0}', d);
+    case 'format':
+      return vscode.l10n.t('invalid {0}', d);
+    case 'past':
+      return vscode.l10n.t('future date (must be in the past)');
+    case 'future':
+      return vscode.l10n.t('past date (must be in the future)');
+    case 'minItems':
+      return vscode.l10n.t('fewer than {0} items', d);
+    case 'maxItems':
+      return vscode.l10n.t('more than {0} items', d);
   }
 }
 

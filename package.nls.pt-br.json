@@ -14,5 +14,6 @@
   "config.codeLens": "Mostrar os botões *Gerar payload mock* acima de cada DTO.",
   "config.exclude": "Glob de pastas ignoradas ao procurar tipos referenciados em outros arquivos.",
   "view.settings": "Configurações",
-  "command.openSettings": "Abrir Configurações do Payloadsmith"
+  "command.openSettings": "Abrir Configurações do Payloadsmith",
+  "command.generateInvalid": "Gerar Payload Inválido (testes negativos)…"
 }

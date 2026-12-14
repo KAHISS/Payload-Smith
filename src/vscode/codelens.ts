@@ -66,6 +66,12 @@ export class DtoCodeLensProvider implements vscode.CodeLensProvider {
           command: 'payloadsmith.generateList',
           arguments: args,
         }),
+        new vscode.CodeLens(range, {
+          title: vscode.l10n.t('$(bug) Invalid'),
+          tooltip: vscode.l10n.t('Generate a payload that breaks the validation rules of {0}, for negative tests', m.name),
+          command: 'payloadsmith.generateInvalid',
+          arguments: args,
+        }),
       );
     }
     return lenses;

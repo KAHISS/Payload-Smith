@@ -69,7 +69,7 @@ export function applyNaming(name: string, style: NamingStyle): string {
   }
 }
 
-interface Ctx {
+export interface Ctx {
   /** Field (or parent field, for array items) name used for heuristics. */
   info: NameInfo;
   c: Constraints;
@@ -82,10 +82,10 @@ export class PayloadGenerator {
   readonly faker: Faker;
   /** Referenced types that could not be found (generated as `{}`). */
   readonly unresolved = new Set<string>();
-  private readonly opts: GeneratorOptions;
+  protected readonly opts: GeneratorOptions;
 
   constructor(
-    private readonly registry: Registry,
+    protected readonly registry: Registry,
     options: Partial<GeneratorOptions> = {},
   ) {
     this.opts = { ...DEFAULT_OPTIONS, ...options };
@@ -101,7 +101,7 @@ export class PayloadGenerator {
     return Array.from({ length: count }, () => this.generate(typeName));
   }
 
-  private int = (min: number, max: number): number => {
+  protected int = (min: number, max: number): number => {
     if (max < min) [min, max] = [max, min];
     return this.faker.number.int({ min: Math.ceil(min), max: Math.floor(max) });
   };
@@ -113,7 +113,7 @@ export class PayloadGenerator {
   /* ---------------------------------------------------------------- models */
 
   /** Fields including inherited ones; a subclass redefinition replaces the parent's. */
-  private allFields(model: ModelDef, seen = new Set<string>()): { fields: FieldDef[]; naming?: NamingStyle } {
+  protected allFields(model: ModelDef, seen = new Set<string>()): { fields: FieldDef[]; naming?: NamingStyle } {
     seen.add(model.name);
     const byName = new Map<string, FieldDef>();
     let naming = model.naming;
@@ -135,7 +135,7 @@ export class PayloadGenerator {
   private genModel(model: ModelDef, ctx: Ctx): Record<string, unknown> {
     const out: Record<string, unknown> = {};
     const { fields, naming } = this.allFields(model);
-    const style = NAMING_OVERRIDE[this.opts.naming] ?? naming ?? 'asis';
+    const style = this.keyStyle(naming);
     const stack = [...ctx.stack, model.name];
     for (const f of fields) {
       if (f.optional) {
@@ -146,6 +146,11 @@ export class PayloadGenerator {
       out[key] = f.example !== undefined ? f.example : this.genType(f.type, { info: nameInfo(f.name), c: f.constraints, depth: ctx.depth + 1, stack });
     }
     return out;
+  }
+
+  /** JSON key style for a model: the user's override, else what the source declares. */
+  protected keyStyle(naming: NamingStyle | undefined): NamingStyle {
+    return NAMING_OVERRIDE[this.opts.naming] ?? naming ?? 'asis';
   }
 
   private genRef(name: string, ctx: Ctx, root = false): unknown {
@@ -165,14 +170,14 @@ export class PayloadGenerator {
   }
 
   /** Whether generating this type would immediately hit the depth / cycle limit. */
-  private wouldStop(t: TypeRef, ctx: Ctx): boolean {
+  protected wouldStop(t: TypeRef, ctx: Ctx): boolean {
     if (t.kind !== 'ref' || !this.registry.models.has(t.name)) return false;
     return ctx.depth > this.opts.maxDepth || ctx.stack.includes(t.name);
   }
 
   /* ----------------------------------------------------------------- types */
 
-  private genType(t: TypeRef, ctx: Ctx): unknown {
+  protected genType(t: TypeRef, ctx: Ctx): unknown {
     switch (t.kind) {
       case 'primitive':
         return this.genPrimitive(t.name, t.format, ctx);
@@ -194,12 +199,7 @@ export class PayloadGenerator {
         let max = Math.max(this.opts.arrayMax, min);
         if (ctx.c.maxItems !== undefined) max = Math.min(max, ctx.c.maxItems);
         const n = this.int(Math.min(min, max), max);
-        const itemCtx: Ctx = { ...ctx, c: {} };
-        // constraints like @Email / Field(max_length) on a list of strings describe the items
-        if (t.of.kind === 'primitive') {
-          const { format, pattern, minLength, maxLength, min: lo, max: hi } = ctx.c;
-          itemCtx.c = { format, pattern, minLength, maxLength, min: lo, max: hi };
-        }
+        const itemCtx = this.itemCtx(t.of, ctx);
         const items: unknown[] = [];
         for (let i = 0; i < n; i++) items.push(this.genType(t.of, itemCtx));
         // literal/enum arrays: avoid duplicates
@@ -216,6 +216,13 @@ export class PayloadGenerator {
         return out;
       }
     }
+  }
+
+  /** Context for the items of a list: constraints like @Email / Field(max_length) on a list of strings describe the items. */
+  protected itemCtx(of: TypeRef, ctx: Ctx): Ctx {
+    if (of.kind !== 'primitive') return { ...ctx, c: {} };
+    const { format, pattern, minLength, maxLength, min, max } = ctx.c;
+    return { ...ctx, c: { format, pattern, minLength, maxLength, min, max } };
   }
 
   private genPrimitive(name: PrimitiveName, format: 'local' | undefined, ctx: Ctx): unknown {
@@ -359,7 +366,7 @@ export class PayloadGenerator {
 
   /* ----------------------------------------------------------------- dates */
 
-  private genTemporal(kind: 'date' | 'datetime' | 'time', format: 'local' | undefined, ctx: Ctx): string {
+  protected genTemporal(kind: 'date' | 'datetime' | 'time', format: 'local' | undefined, ctx: Ctx): string {
     const c = ctx.c;
     const f = this.faker;
     const byName = dateKindByName(ctx.info);

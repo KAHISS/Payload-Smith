@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - Sidebar panel (Activity Bar) to configure Payloadsmith visually, per user or per project.
+- Invalid payloads for negative tests: *Invalid* CodeLens / `Payloadsmith: Generate Invalid Payload` breaks one validation rule (required, type, length, range, pattern, format, past/future, list size, enum), or generates every case at once.
 
 ## 0.1.0
 

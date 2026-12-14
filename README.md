@@ -54,8 +54,27 @@ Types declared in **other files** of the workspace are found and generated as we
 - **CodeLens** above every DTO: *Generate mock payload*, *Copy*, *List* (an array of N items).
 - **Command palette**: `Payloadsmith: Generate Mock Payload` (`Ctrl+Alt+M` / `Cmd+Alt+M`) uses the class under the cursor or asks which one.
 - **Selection**: select a DTO pasted from anywhere and run the command to mock only that.
+- **Invalid payloads** (*Invalid* CodeLens or `Payloadsmith: Generate Invalid Payload`): pick a validation rule to break, or *All cases* to get one payload per rule, each breaking only that rule. Handy for negative tests of your API.
 - The ↻ button on the JSON tab regenerates the payload with new data.
 - **Sidebar**: click the anvil icon in the Activity Bar to open the settings panel, with a one-click *Generate* button.
+
+## Invalid payloads for negative tests
+
+Every rule the DTO declares becomes a test case, and each case breaks **only that rule**, so you know exactly which validation should reject it:
+
+| Rule in the code | Invalid value generated |
+| --- | --- |
+| required (`@NotNull`, `@NotBlank`, non-`Optional`, `[Required]`…) | field removed, or `null` |
+| type | a string where a number is expected, a number where a string is expected… |
+| `@Size` / `min_length` / `max_length` | one character fewer / more than allowed |
+| `@Min` / `@Max` / `gt` / `le` / `[Range]` | just outside the limit |
+| `@Pattern` / `pattern` | a string the regex rejects |
+| `@Email`, CPF, CNPJ, UUID, URL, dates… | a malformed value |
+| `@Past` / `@Future` | a date on the wrong side of today |
+| list size | too few / too many items |
+| enum / `Literal` | a value outside the allowed list |
+
+Nested objects and list items are covered too (`addresses[0].street`). *All cases* returns a JSON object whose keys describe each case.
 
 ## Settings
 

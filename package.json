@@ -8,7 +8,7 @@
     "theme": "dark"
   },
   "version": "0.1.0",
-  "publisher": "payloadsmith",
+  "publisher": "KaiqueSIlvaSousa",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -54,6 +54,12 @@
         "command": "payloadsmith.generateList",
         "title": "%command.generateList%",
         "category": "Payloadsmith"
+      },
+      {
+        "command": "payloadsmith.generateInvalid",
+        "title": "%command.generateInvalid%",
+        "category": "Payloadsmith",
+        "icon": "$(bug)"
       },
       {
         "command": "payloadsmith.copy",
@@ -115,6 +121,11 @@
           "command": "payloadsmith.generateList",
           "when": "editorLangId =~ /^(java|kotlin|python|typescript|typescriptreact|csharp|go)$/ || resourceExtname =~ /^\\.(java|kts?|pyi?|[mc]?ts|tsx|cs|go)$/",
           "group": "payloadsmith@2"
+        },
+        {
+          "command": "payloadsmith.generateInvalid",
+          "when": "editorLangId =~ /^(java|kotlin|python|typescript|typescriptreact|csharp|go)$/ || resourceExtname =~ /^\\.(java|kts?|pyi?|[mc]?ts|tsx|cs|go)$/",
+          "group": "payloadsmith@3"
         }
       ],
       "commandPalette": [

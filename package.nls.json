@@ -14,5 +14,6 @@
   "config.codeLens": "Show the *Generate mock payload* buttons above each DTO.",
   "config.exclude": "Glob of folders skipped when looking for referenced types in other files.",
   "view.settings": "Settings",
-  "command.openSettings": "Open Payloadsmith Settings"
+  "command.openSettings": "Open Payloadsmith Settings",
+  "command.generateInvalid": "Generate Invalid Payload (negative tests)…"
 }
