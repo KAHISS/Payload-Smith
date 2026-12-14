@@ -12,5 +12,7 @@
   "config.seed": "Fixed random seed for reproducible payloads. Leave empty (`null`) for different data on every click.",
   "config.output": "Where the payload goes: a side JSON tab and the clipboard (`both`), only the `editor`, or only the `clipboard`.",
   "config.codeLens": "Show the *Generate mock payload* buttons above each DTO.",
-  "config.exclude": "Glob of folders skipped when looking for referenced types in other files."
+  "config.exclude": "Glob of folders skipped when looking for referenced types in other files.",
+  "view.settings": "Settings",
+  "command.openSettings": "Open Payloadsmith Settings"
 }

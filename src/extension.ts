@@ -5,6 +5,7 @@ import { detectLanguage, parseSource, SUPPORTED_EXTENSIONS, SUPPORTED_LANGUAGE_I
 import { Registry } from './core/registry';
 import { DocumentCache, DtoCodeLensProvider } from './vscode/codelens';
 import { PREVIEW_SCHEME, PreviewProvider } from './vscode/preview';
+import { SettingsViewProvider } from './vscode/settingsView';
 import { WorkspaceIndex } from './vscode/workspaceIndex';
 
 type Mode = 'generate' | 'copy' | 'list';
@@ -34,10 +35,16 @@ export function activate(context: vscode.ExtensionContext): void {
     ]),
     { scheme: 'file', pattern: `**/*.{${SUPPORTED_EXTENSIONS.join(',')}}` },
   ];
+  const settingsView = new SettingsViewProvider(context.extension.id);
   context.subscriptions.push(
     index,
     vscode.languages.registerCodeLensProvider(selector, lens),
     vscode.workspace.registerTextDocumentContentProvider(PREVIEW_SCHEME, preview),
+    settingsView,
+    vscode.window.registerWebviewViewProvider(SettingsViewProvider.viewId, settingsView),
+    vscode.commands.registerCommand('payloadsmith.openSettings', () =>
+      vscode.commands.executeCommand('workbench.action.openSettings', `@ext:${context.extension.id}`),
+    ),
     vscode.workspace.onDidCloseTextDocument((d) => cache.forget(d)),
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('payloadsmith.codeLens')) lens.refresh();

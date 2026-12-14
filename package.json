@@ -65,8 +65,33 @@
         "title": "%command.regenerate%",
         "category": "Payloadsmith",
         "icon": "$(refresh)"
+      },
+      {
+        "command": "payloadsmith.openSettings",
+        "title": "%command.openSettings%",
+        "category": "Payloadsmith",
+        "icon": "$(gear)"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "payloadsmith",
+          "title": "Payloadsmith",
+          "icon": "images/activitybar.svg"
+        }
+      ]
+    },
+    "views": {
+      "payloadsmith": [
+        {
+          "type": "webview",
+          "id": "payloadsmith.settings",
+          "name": "%view.settings%",
+          "icon": "images/activitybar.svg"
+        }
+      ]
+    },
     "menus": {
       "editor/title": [
         {
@@ -96,6 +121,13 @@
         {
           "command": "payloadsmith.regenerate",
           "when": "resourceScheme == payloadsmith"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "payloadsmith.openSettings",
+          "when": "view == payloadsmith.settings",
+          "group": "navigation"
         }
       ]
     },

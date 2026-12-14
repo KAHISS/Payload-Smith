@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Sidebar panel (Activity Bar) to configure Payloadsmith visually, per user or per project.
+
 ## 0.1.0
 
 - First release: one-click mock payloads for Java, Kotlin, Python, TypeScript, C# and Go DTOs.

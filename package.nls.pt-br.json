@@ -12,5 +12,7 @@
   "config.seed": "Semente fixa para gerar sempre os mesmos dados. Deixe vazio (`null`) para dados diferentes a cada clique.",
   "config.output": "Para onde vai o payload: aba JSON ao lado e área de transferência (`both`), só o editor (`editor`) ou só a área de transferência (`clipboard`).",
   "config.codeLens": "Mostrar os botões *Gerar payload mock* acima de cada DTO.",
-  "config.exclude": "Glob de pastas ignoradas ao procurar tipos referenciados em outros arquivos."
+  "config.exclude": "Glob de pastas ignoradas ao procurar tipos referenciados em outros arquivos.",
+  "view.settings": "Configurações",
+  "command.openSettings": "Abrir Configurações do Payloadsmith"
 }

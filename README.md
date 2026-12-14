@@ -55,8 +55,11 @@ Types declared in **other files** of the workspace are found and generated as we
 - **Command palette**: `Payloadsmith: Generate Mock Payload` (`Ctrl+Alt+M` / `Cmd+Alt+M`) uses the class under the cursor or asks which one.
 - **Selection**: select a DTO pasted from anywhere and run the command to mock only that.
 - The ↻ button on the JSON tab regenerates the payload with new data.
+- **Sidebar**: click the anvil icon in the Activity Bar to open the settings panel, with a one-click *Generate* button.
 
 ## Settings
+
+Everything below can be changed visually in the **Payloadsmith sidebar panel** (anvil icon in the Activity Bar), for all projects or only for the current one, or in the regular VS Code settings.
 
 | Setting | Default | Description |
 | --- | --- | --- |

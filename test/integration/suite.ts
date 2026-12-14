@@ -42,6 +42,13 @@ export async function run(): Promise<void> {
   console.log('Preview', preview!.uri.toString(), address);
   assert.deepEqual(Object.keys(address).sort(), ['city', 'state', 'street']);
 
+  // sidebar: Activity Bar container + settings view
+  await vscode.commands.executeCommand('workbench.view.extension.payloadsmith');
+  await vscode.commands.executeCommand('payloadsmith.settings.focus');
+  const cmds = await vscode.commands.getCommands(true);
+  assert.ok(cmds.includes('payloadsmith.openSettings'), 'openSettings command');
+  console.log('Sidebar view opened');
+
   // other languages get lenses too
   for (const f of ['user_schemas.py', 'create-order.dto.ts', 'CreateUserRequest.cs', 'SignupRequest.kt', 'user.go']) {
     const u = vscode.Uri.file(path.join(root, f));
