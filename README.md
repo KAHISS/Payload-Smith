@@ -1,5 +1,7 @@
 # Payloadsmith
 
+![Payloadsmith — mock data forger](images/banner.jpg)
+
 Payloadsmith forges realistic fake JSON payloads from your DTOs and schemas with one click, right in VS Code.
 
 Open a DTO, click **⚡ Generate mock payload** above the class, and a ready-to-send JSON request body opens beside your code (and is copied to the clipboard).

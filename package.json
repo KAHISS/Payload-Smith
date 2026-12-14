@@ -10,12 +10,19 @@
   "version": "0.1.0",
   "publisher": "payloadsmith",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KAHISS/Payload-Smith.git"
+  },
+  "bugs": {
+    "url": "https://github.com/KAHISS/Payload-Smith/issues"
+  },
+  "homepage": "https://github.com/KAHISS/Payload-Smith#readme",
   "engines": {
     "vscode": "^1.85.0"
   },
   "categories": [
     "Testing",
-    "Snippets",
     "Other"
   ],
   "keywords": [
@@ -195,11 +202,11 @@
     "typecheck": "tsc --noEmit",
     "test": "node esbuild.mjs --tests && node --test \"out/test/**/*.test.js\"",
     "vscode:prepublish": "npm run typecheck && node esbuild.mjs --production",
-    "package": "vsce package --allow-missing-repository",
+    "package": "vsce package",
     "test:integration": "npm run build && esbuild test/integration/suite.ts test/integration/run.ts --bundle --platform=node --format=cjs --external:vscode --outdir=out/integration --log-level=warning && node out/integration/run.js"
   },
   "dependencies": {
-    "@faker-js/faker": "^9.0.0"
+    "@faker-js/faker": "^10.6.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

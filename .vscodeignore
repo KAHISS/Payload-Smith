@@ -9,4 +9,3 @@ tsconfig.json
 **/*.ts
 samples/**
 .gitignore
-images/banner.jpg
