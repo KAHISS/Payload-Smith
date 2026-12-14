@@ -1,5 +1,5 @@
 {
-  "name": "payloadsmith",
+  "name": "payloadsmith-vscode",
   "displayName": "Payloadsmith",
   "description": "Generate realistic fake JSON payloads from DTO / schema classes (Spring Boot, FastAPI/Pydantic, NestJS, ASP.NET, Kotlin, Go) with one click.",
   "icon": "images/icon.png",
